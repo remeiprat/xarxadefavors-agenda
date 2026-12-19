@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda — Xarxa de Favors Terrassa</title>
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #ccfbf1;
+      --xarxa: #d97706;
+      --xarxa-soft: #fef3c7;
+      --whatsapp: #16a34a;
+      --whatsapp-soft: #dcfce7;
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 90px;
+    }
+
+    /* Capçalera */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px 16px 18px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    header h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
+    header p { font-size: 0.9rem; opacity: 0.92; }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Avís PWA */
+    .pwa-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #99f6e4;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+    .pwa-banner button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Mini-calendari */
+    .calendar-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .cal-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+    .cal-nav {
+      display: flex;
+      gap: 6px;
+    }
+    .cal-nav button {
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      font-size: 1rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      gap: 4px;
+    }
+    .cal-weekdays div {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+    .cal-day {
+      position: relative;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .cal-day:hover { background: #f3f4f6; }
+    .cal-day.today { border-color: var(--primary); font-weight: 700; }
+    .cal-day.selected { background: var(--primary); color: #fff; font-weight: 700; }
+    .cal-day.empty { cursor: default; pointer-events: none; }
+    .dots {
+      display: flex;
+      gap: 3px;
+      height: 7px;
+      margin-top: 2px;
+      align-items: center;
+      justify-content: center;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot.agent { background: var(--primary); }
+    .dot.xarxa { background: var(--xarxa); }
+    .dot-more { font-size: 0.6rem; line-height: 1; font-weight: 700; color: var(--muted); }
+    .cal-day.selected .dot { background: #fff; }
+    .cal-day.selected .dot-more { color: #fff; }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .legend-items { display: flex; gap: 12px; align-items: center; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .btn-clear-date {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* Seccions */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title.week-highlight {
+      background: var(--primary-soft);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border-left: 4px solid var(--primary);
+    }
+
+    /* Targetes d'activitat */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .card.is-xarxa {
+      border-left: 4px solid var(--xarxa);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .date-badge {
+      background: #f0fdfa;
+      color: var(--primary-dark);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: capitalize;
+    }
+    .xarxa-badge {
+      background: var(--xarxa-soft);
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .card h3 {
+      font-size: 1.08rem;
+      margin: 4px 0 6px;
+      color: var(--text);
+    }
+    .meta-place {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .desc {
+      font-size: 0.92rem;
+      color: #374151;
+      margin-bottom: 10px;
+    }
+    .source-link {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .source-link:hover { text-decoration: underline; }
+
+    /* Apuntats */
+    .attendees-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .attendees-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .attendees-count {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .btn-join {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-join:hover { background: var(--primary-dark); }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.82rem;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .chip button:hover { color: var(--danger); }
+    .empty-attendees {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Botons ràpids al peu */
+    .card-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      text-align: center;
+    }
+    .action-btn.wa {
+      background: var(--whatsapp-soft);
+      border-color: #86efac;
+      color: #166534;
+    }
+    .action-btn:hover { filter: brightness(0.97); }
+
+    /* Botó flotant + Proposar */
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      background: var(--xarxa);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+      cursor: pointer;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab:hover { background: #b45309; }
+
+    /* Estats */
+    .status-msg {
+      text-align: center;
+      padding: 30px 16px;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+      margin-top: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 12px; color: var(--primary-dark); }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 10px;
+      border-radius: 9px;
+    }
+    .checkbox-label input { width: auto; margin-top: 3px; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Agenda — Xarxa de Favors</h1>
+    <p>Activitats gratuïtes per a adults a Terrassa per anar-hi plegats</p>
+  </header>
+
+  <main class="container">
+    <!-- Avís per instal·lar com a App -->
+    <div id="pwaBanner" class="pwa-banner">
+      <span>📲 Afegeix l'Agenda a la pantalla d'inici del mòbil</span>
+      <button id="pwaInstallBtn">Instal·lar</button>
+    </div>
+
+    <!-- Mini-calendari mensual -->
+    <section class="calendar-card" aria-label="Calendari mensual">
+      <div class="cal-header">
+        <h2 id="calMonthLabel">Desembre 2026</h2>
+        <div class="cal-nav">
+          <button id="prevMonthBtn" aria-label="Mes anterior">‹</button>
+          <button id="nextMonthBtn" aria-label="Mes següent">›</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <div>DL</div><div>DT</div><div>DC</div><div>DJ</div><div>DV</div><div>DS</div><div>DG</div>
+      </div>
+      <div id="calGrid" class="cal-grid"></div>
+      <div class="cal-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="dot agent"></span> Agenda Terrassa</span>
+          <span class="legend-item"><span class="dot xarxa"></span> Proposta Xarxa</span>
+        </div>
+        <button id="clearDateBtn" class="btn-clear-date">Veure tots els dies</button>
+      </div>
+    </section>
+
+    <!-- Llistat d'activitats -->
+    <div id="activitiesContainer">
+      <div class="status-msg">Carregant les activitats...</div>
+    </div>
+  </main>
+
+  <!-- Botó flotant per proposar activitat -->
+  <button id="openProposalBtn" class="fab">＋ Proposar activitat</button>
+
+  <!-- Modal: Apuntar-se -->
+  <div id="joinModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>M'hi apunto!</h2>
+      <p id="joinActivityTitle" style="font-size:0.9rem;color:#4b5563;margin-bottom:12px;"></p>
+      <form id="joinForm" novalidate>
+        <input type="hidden" id="joinActivityId" />
+        <div class="field">
+          <label for="joinName">El teu nom (sense contrasenya)</label>
+          <input type="text" id="joinName" placeholder="Ex: Maria R." required maxlength="40" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('joinModal')">Cancel·lar</button>
+          <button type="submit" class="btn-primary" id="joinSubmitBtn">Apuntar-me</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Proposar nova activitat -->
+  <div id="proposalModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Proposar una activitat</h2>
+      <p style="font-size:0.85rem;color:#6b7280;margin-bottom:12px;">
+        Es publicarà a l'agenda i al Google Calendar un cop validada.
+      </p>
+      <form id="proposalForm" novalidate>
+        <div class="field">
+          <label for="propTitol">Títol de l'activitat *</label>
+          <input type="text" id="propTitol" placeholder="Ex: Caminada suau per Vallparadís" required />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="propData">Data *</label>
+            <input type="date" id="propData" required />
+          </div>
+          <div class="field">
+            <label for="propHora">Hora</label>
+            <input type="time" id="propHora" value="10:00" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="propLloc">Lloc / Equipament *</label>
+          <input type="text" id="propLloc" placeholder="Ex: Biblioteca Central de Terrassa" required />
+        </div>
+        <div class="field">
+          <label for="propAdreca">Adreça exacta (per a Google Maps)</label>
+          <input type="text" id="propAdreca" placeholder="Ex: Passeig de les Lletres, 1, Terrassa" />
+        </div>
+        <div class="field">
+          <label for="propDesc">Descripció breu</label>
+          <textarea id="propDesc" rows="3" placeholder="En què consisteix, punt de trobada..."></textarea>
+        </div>
+        <div class="field">
+          <label for="propLink">Enllaç amb més informació (opcional)</label>
+          <input type="url" id="propLink" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label class="checkbox-label">
+            <input type="checkbox" id="propGratuita" required />
+            <span>Confirmo que aquesta activitat és 100% gratuïta i sense ànim de lucre.</span>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('proposalModal')">Cancel·lar</button>
+          <button type="submit" class="btn-primary" id="propSubmitBtn">Enviar proposta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =====================================================================
+    // CONFIGURACIÓ: Enganxa aquí la URL de la teva Aplicació Web d'Apps Script
+    // =====================================================================
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhLMMvwwep-bPRMqJKV3OmDiRyEVRN6MIQWGwxLxJvRM0k2t11EkJHHdJZsS4F76bm/exec';
+
+    let allActivities = [];
+    let selectedDate = null; // Format 'AAAA-MM-DD'
+    const now = new Date();
+    let calYear = now.getFullYear();
+    let calMonth = now.getMonth();
+    let deferredPrompt = null;
+
+    // Utilitats de dates
+    function toISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function normalizeISO(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      // Si ja és AAAA-MM-DD (o ISO amb hora)
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      // Si ve com DD/MM/AAAA o DD-MM-AAAA
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      // Si ve com cadena de data tipus "Sat Dec 26 2026 00:00:00 GMT+0100..."
+      const parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) {
+        return toISO(parsed);
+      }
+      return s;
+    }
+
+    function normalizeHora(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      // Si ja és HH:MM (o HH:MM:SS)
+      const hm = s.match(/^(\d{1,2}:\d{2})/);
+      if (hm) return hm[1].padStart(5, '0');
+      // Si ve com "Sat Dec 30 1899 10:00:00 GMT..." o "Sat D"
+      const timeMatch = s.match(/(\d{1,2}:\d{2})(:\d{2})?/);
+      if (timeMatch) return timeMatch[1].padStart(5, '0');
+      // Si ja ha arribat truncat com "Sat D" des d'Apps Script
+      if (/^[A-Za-z]{3}\s[A-Za-z]$/.test(s)) return '';
+      return s;
+    }
+
+    function formatDisplayDate(iso) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || 'Data pendent';
+      const d = new Date(iso + 'T00:00:00');
+      if (isNaN(d.getTime())) return iso || 'Data pendent';
+      return d.toLocaleDateString('ca-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // Enllaços ràpids (Maps, Google Calendar, WhatsApp)
+    function buildMapsUrl(act) {
+      const query = encodeURIComponent(act.adreca_maps || (act.lloc + ', Terrassa'));
+      return `https://www.google.com/maps/search/?api=1&query=${query}`;
+    }
+
+    function buildGCalUrl(act) {
+      const [y, m, d] = act.data.split('-');
+      const [hh, mm] = (act.hora || '10:00').split(':');
+      const start = `${y}${m}${d}T${hh || '10'}${mm || '00'}00`;
+      const endHour = String((parseInt(hh || '10', 10) + 2) % 24).padStart(2, '0');
+      const end = `${y}${m}${d}T${endHour}${mm || '00'}00`;
+      const details = encodeURIComponent((act.descripcio || '') + (act.enllac_font ? `\n\nMés info: ${act.enllac_font}` : ''));
+      const loc = encodeURIComponent(act.adreca_maps || act.lloc || 'Terrassa');
+      const title = encodeURIComponent(act.titol);
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&location=${loc}&details=${details}`;
+    }
+
+    function buildWhatsAppUrl(act) {
+      const pageUrl = window.location.href.split('#')[0];
+      const text = `Ei! Vaig a "${act.titol}" (${formatDisplayDate(act.data)}${act.hora ? ' a les ' + act.hora : ''}, ${act.lloc}). Qui s'hi anima?\n${pageUrl}`;
+      return `https://wa.me/?text=${encodeURIComponent(text)}`;
+    }
+
+    // Carregar activitats des d'Apps Script
+    async function loadActivities() {
+      const container = document.getElementById('activitiesContainer');
+      if (APPS_SCRIPT_URL.includes('ENGANXA_AQUI')) {
+        container.innerHTML = `<div class="status-msg">⚙️ Configura la constant <b>APPS_SCRIPT_URL</b> dins de <code>agenda.html</code> per connectar amb el Google Sheet.</div>`;
+        renderCalendar();
+        return;
+      }
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now());
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Error carregant dades');
+
+        const todayISO = toISO(new Date());
+        allActivities = (data.activitats || [])
+          .map(a => ({
+            ...a,
+            data: normalizeISO(a.data),
+            hora: normalizeHora(a.hora)
+          }))
+          .filter(a => a.data && a.data >= todayISO)
+          .sort((a, b) => {
+            const dCmp = a.data.localeCompare(b.data);
+            if (dCmp !== 0) return dCmp;
+            const hA = a.hora || '99:99';
+            const hB = b.hora || '99:99';
+            const hCmp = hA.localeCompare(hB);
+            if (hCmp !== 0) return hCmp;
+            return (a.titol || '').localeCompare(b.titol || '', 'ca');
+          });
+        renderCalendar();
+        renderActivities();
+      } catch (err) {
+        container.innerHTML = `<div class="status-msg">No s'han pogut carregar les activitats ara mateix. Torna-ho a provar en uns segons.</div>`;
+      }
+    }
+
+    // Renderitzar mini-calendari
+    function renderCalendar() {
+      const monthNames = ['Gener', 'Febrer', 'Març', 'Abril', 'Maig', 'Juny', 'Juliol', 'Agost', 'Setembre', 'Octubre', 'Novembre', 'Desembre'];
+      document.getElementById('calMonthLabel').textContent = `${monthNames[calMonth]} ${calYear}`;
+
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(calYear, calMonth, 1);
+      // Ajustar perquè dilluns sigui 0 i diumenge 6
+      const startWeekday = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayISO = toISO(new Date());
+
+      for (let i = 0; i < startWeekday; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day empty';
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayActs = allActivities.filter(a => a.data === iso);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-day';
+        if (iso === todayISO) btn.classList.add('today');
+        if (iso === selectedDate) btn.classList.add('selected');
+
+        let dotsHtml = '';
+        if (dayActs.length > 0) {
+          const maxDots = 4;
+          const visibleDots = dayActs.slice(0, maxDots).map(a =>
+            `<span class="dot ${a.origen === 'Proposta Xarxa' ? 'xarxa' : 'agent'}"></span>`
+          ).join('');
+          const extra = dayActs.length > maxDots ? `<span class="dot-more">+</span>` : '';
+          dotsHtml = `<div class="dots" title="${dayActs.length} activitat${dayActs.length > 1 ? 's' : ''}">${visibleDots}${extra}</div>`;
+        }
+        btn.innerHTML = `<span>${day}</span>${dotsHtml}`;
+        btn.onclick = () => {
+          selectedDate = (selectedDate === iso) ? null : iso;
+          document.getElementById('clearDateBtn').style.display = selectedDate ? 'inline' : 'none';
+          renderCalendar();
+          renderActivities();
+        };
+        grid.appendChild(btn);
+      }
+    }
+
+    // Construir HTML d'una targeta
+    function buildCardHtml(act) {
+      const isXarxa = act.origen === 'Proposta Xarxa';
+      const apuntats = act.apuntats || [];
+      const chipsHtml = apuntats.length
+        ? apuntats.map(nom => `
+            <span class="chip">
+              ${escapeHtml(nom)}
+              <button type="button" title="Desapuntar ${escapeHtml(nom)}" onclick="desapuntar('${escapeHtml(act.id)}', '${escapeHtml(nom)}')">×</button>
+            </span>`).join('')
+        : `<span class="empty-attendees">Encara no hi ha ningú apuntat. Anima't a estrenar la llista!</span>`;
+
+      return `
+        <article class="card ${isXarxa ? 'is-xarxa' : ''}">
+          <div class="card-top">
+            <span class="date-badge">📅 ${formatDisplayDate(act.data)}${act.hora ? ' · ' + escapeHtml(act.hora) + ' h' : ''}</span>
+            ${isXarxa ? '<span class="xarxa-badge">⭐ Proposta de la Xarxa</span>' : ''}
+          </div>
+          <h3>${escapeHtml(act.titol)}</h3>
+          <div class="meta-place">📍 ${escapeHtml(act.lloc)}</div>
+          ${act.descripcio ? `<p class="desc">${escapeHtml(act.descripcio)}</p>` : ''}
+          ${act.enllac_font ? `<a class="source-link" href="${escapeHtml(act.enllac_font)}" target="_blank" rel="noopener">Més informació ↗</a>` : ''}
+
+          <div class="attendees-box">
+            <div class="attendees-header">
+              <span class="attendees-count">Apuntades (${apuntats.length})</span>
+              <button type="button" class="btn-join" onclick="openJoinModal('${escapeHtml(act.id)}', '${escapeHtml(act.titol)}')">M'hi apunto</button>
+            </div>
+            <div class="chips">${chipsHtml}</div>
+          </div>
+
+          <div class="card-actions">
+            <a class="action-btn" href="${buildMapsUrl(act)}" target="_blank" rel="noopener">🗺️ Com arribar</a>
+            <a class="action-btn" href="${buildGCalUrl(act)}" target="_blank" rel="noopener">🗓️ Calendari</a>
+            <a class="action-btn wa" href="${buildWhatsAppUrl(act)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+          </div>
+        </article>
+      `;
+    }
+
+    // Renderitzar llistat separat en "Aquesta setmana" i "Pròximament"
+    function renderActivities() {
+      const container = document.getElementById('activitiesContainer');
+      const filtered = selectedDate
+        ? allActivities.filter(a => a.data === selectedDate)
+        : allActivities;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="status-msg">${selectedDate ? 'No hi ha activitats programades per a aquest dia.' : 'Encara no hi ha activitats properes. Proposa la primera amb el botó taronja!'}</div>`;
+        return;
+      }
+
+      if (selectedDate) {
+        container.innerHTML = `
+          <h2 class="section-title">Activitats del ${formatDisplayDate(selectedDate)}</h2>
+          ${filtered.map(buildCardHtml).join('')}
+        `;
+        return;
+      }
+
+      const limitDate = new Date();
+      limitDate.setDate(limitDate.getDate() + 7);
+      const limitISO = toISO(limitDate);
+
+      const thisWeek = filtered.filter(a => a.data <= limitISO);
+      const later = filtered.filter(a => a.data > limitISO);
+
+      let html = '';
+      if (thisWeek.length > 0) {
+        html += `<h2 class="section-title week-highlight">✨ Aquesta setmana (propers 7 dies)</h2>`;
+        html += thisWeek.map(buildCardHtml).join('');
+      }
+      if (later.length > 0) {
+        html += `<h2 class="section-title">Pròximament</h2>`;
+        html += later.map(buildCardHtml).join('');
+      }
+      container.innerHTML = html;
+    }
+
+    // Enviar POST a Apps Script (text/plain evita bloqueig CORS)
+    async function postAction(payload) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    // Apuntar-se
+    window.openJoinModal = function(id, titol) {
+      document.getElementById('joinActivityId').value = id;
+      document.getElementById('joinActivityTitle').textContent = titol;
+      document.getElementById('joinName').value = localStorage.getItem('xarxa_nom') || '';
+      openModal('joinModal');
+      document.getElementById('joinName').focus();
+    };
+
+    // Validació en català: Apuntar-se
+    document.getElementById('joinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('joinName');
+      const nom = nameInput.value.trim();
+      if (!nom) {
+        showToast('Si us plau, escriu el teu nom per apuntar-t\'hi.');
+        nameInput.focus();
+        return;
+      }
+
+      const btn = document.getElementById('joinSubmitBtn');
+      const idAct = document.getElementById('joinActivityId').value;
+
+      btn.disabled = true;
+      btn.textContent = 'Guardant...';
+      try {
+        const res = await postAction({ accio: 'apuntar', id_activitat: idAct, nom: nom });
+        if (res.ok) {
+          localStorage.setItem('xarxa_nom', nom);
+          closeModal('joinModal');
+          showToast(`Apuntat/da: ${nom}`);
+          await loadActivities();
+        } else {
+          showToast(res.error || 'No s\'ha pogut apuntar.');
+        }
+      } catch {
+        showToast('Error de connexió. Torna-ho a provar.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Apuntar-me';
+      }
+    });
+
+    // Desapuntar-se
+    window.desapuntar = async function(idAct, nom) {
+      if (!confirm(`Segur que vols desapuntar a "${nom}" d'aquesta activitat?`)) return;
+      try {
+        const res = await postAction({ accio: 'desapuntar', id_activitat: idAct, nom: nom });
+        if (res.ok) {
+          showToast(`S'ha desapuntat a ${nom}`);
+          await loadActivities();
+        } else {
+          showToast(res.error || 'No s\'ha pogut desapuntar.');
+        }
+      } catch {
+        showToast('Error de connexió.');
+      }
+    };
+
+    // Proposar activitat
+    document.getElementById('openProposalBtn').addEventListener('click', () => {
+      document.getElementById('propData').min = toISO(new Date());
+      openModal('proposalModal');
+    });
+
+    // Validació en català: Proposar activitat
+    document.getElementById('proposalForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const titolEl = document.getElementById('propTitol');
+      const dataEl = document.getElementById('propData');
+      const llocEl = document.getElementById('propLloc');
+      const linkEl = document.getElementById('propLink');
+      const gratuitaEl = document.getElementById('propGratuita');
+
+      const titol = titolEl.value.trim();
+      const dataVal = dataEl.value;
+      const lloc = llocEl.value.trim();
+      const link = linkEl.value.trim();
+
+      if (!titol) {
+        showToast('Escriu el títol de l\'activitat.');
+        titolEl.focus();
+        return;
+      }
+      if (!dataVal) {
+        showToast('Selecciona una data per a l\'activitat.');
+        dataEl.focus();
+        return;
+      }
+      if (!lloc) {
+        showToast('Indica el lloc o equipament.');
+        llocEl.focus();
+        return;
+      }
+      if (link && !/^https?:\/\/.+/i.test(link)) {
+        showToast('L\'enllaç ha de començar per https:// o http://');
+        linkEl.focus();
+        return;
+      }
+      if (!gratuitaEl.checked) {
+        showToast('Cal marcar la casella confirmant que l\'activitat és gratuïta.');
+        gratuitaEl.focus();
+        return;
+      }
+
+      const btn = document.getElementById('propSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Enviant...';
+
+      const payload = {
+        accio: 'proposar',
+        titol: titol,
+        data: dataVal,
+        hora: document.getElementById('propHora').value,
+        lloc: lloc,
+        adreca_maps: document.getElementById('propAdreca').value.trim(),
+        descripcio: document.getElementById('propDesc').value.trim(),
+        enllac_font: link
+      };
+
+      try {
+        const res = await postAction(payload);
+        if (res.ok) {
+          document.getElementById('proposalForm').reset();
+          closeModal('proposalModal');
+          showToast('Gràcies! Proposta enviada per validar.');
+        } else {
+          showToast(res.error || 'Error enviant la proposta.');
+        }
+      } catch {
+        showToast('Error de connexió. Torna-ho a provar.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar proposta';
+      }
+    });
+
+    // Navegació del calendari
+    document.getElementById('prevMonthBtn').onclick = () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    };
+    document.getElementById('nextMonthBtn').onclick = () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    };
+    document.getElementById('clearDateBtn').onclick = () => {
+      selectedDate = null;
+      document.getElementById('clearDateBtn').style.display = 'none';
+      renderCalendar();
+      renderActivities();
+    };
+
+    // Tancar modal clicant fora
+    document.querySelectorAll('.modal-backdrop').forEach(bg => {
+      bg.addEventListener('click', (e) => {
+        if (e.target === bg) bg.classList.remove('open');
+      });
+    });
+
+    // Instal·lació PWA (Android / Chrome)
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('pwaBanner').style.display = 'flex';
+    });
+    document.getElementById('pwaInstallBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('pwaBanner').style.display = 'none';
+    });
+
+    loadActivities();
+  </script>
+</body>
+</html>

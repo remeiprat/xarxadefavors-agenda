@@ -1,0 +1,23 @@
+{
+  "name": "Agenda — Xarxa de Favors Terrassa",
+  "short_name": "Agenda Xarxa",
+  "description": "Activitats gratuïtes per a adults a Terrassa i propostes veïnals de la Xarxa de Favors.",
+  "start_url": "./agenda.html",
+  "display": "standalone",
+  "background_color": "#f6f8f7",
+  "theme_color": "#0f766e",
+  "orientation": "portrait",
+  "lang": "ca",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Ctext x='96' y='125' font-size='95' text-anchor='middle' fill='white'%3E%F0%9F%A4%9D%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230f766e'/%3E%3Ctext x='256' y='330' font-size='250' text-anchor='middle' fill='white'%3E%F0%9F%A4%9D%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
