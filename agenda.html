@@ -2,21 +2,24 @@
 <html lang="ca">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Agenda — Xarxa de Favors Terrassa</title>
   <meta name="color-scheme" content="light only" />
+  <meta name="supported-color-schemes" content="light" />
   <meta name="theme-color" content="#25b0d7" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#25b0d7" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#25b0d7" />
   <meta name="msapplication-TileColor" content="#25b0d7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Agenda Xarxa" />
-  <link rel="manifest" href="./manifest.json?v=2" />
-  <link rel="shortcut icon" href="./icona-192.png?v=2" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icona-192.png?v=2" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icona-512.png?v=2" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icona-192.png?v=2" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icona-512.png?v=2" />
+  <link rel="manifest" href="./manifest.json?v=3" />
+  <link rel="shortcut icon" href="./icon-192.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=3" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=3" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=3" />
   <style>
     :root {
       color-scheme: light only;
@@ -39,21 +42,31 @@
       --radius: 16px;
     }
 
+    html {
+      color-scheme: light only;
+      background-color: var(--bg);
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    button { -webkit-appearance: none; appearance: none; font-family: inherit; }
+    button, input, textarea { font-family: inherit; color-scheme: light only; }
+    button { -webkit-appearance: none; appearance: none; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 90px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-bottom: calc(90px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
     }
 
     /* Capçalera */
     header {
       background: linear-gradient(135deg, #25b0d7 0%, #0e7490 100%);
       color: #fff;
-      padding: 18px 16px 16px;
+      padding: calc(18px + env(safe-area-inset-top)) 16px 16px;
       box-shadow: 0 3px 12px rgba(14, 116, 144, 0.18);
     }
     .header-inner {
@@ -64,6 +77,9 @@
       justify-content: center;
       gap: 14px;
       text-align: left;
+    }
+    .header-inner > div {
+      min-width: 0;
     }
     .header-logo {
       width: 54px;
@@ -137,11 +153,17 @@
       background: #eaf5f9;
       border: 1px solid var(--border);
       border-radius: 8px;
-      width: 32px;
-      height: 32px;
-      font-size: 1rem;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      line-height: 1;
       cursor: pointer;
       color: var(--text);
+      touch-action: manipulation;
     }
     .cal-weekdays, .cal-grid {
       display: grid;
@@ -157,19 +179,23 @@
     }
     .cal-day {
       position: relative;
+      width: 100%;
+      min-width: 0;
       height: 40px;
+      padding: 0;
       border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
       font-size: 0.9rem;
+      line-height: 1.1;
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      touch-action: manipulation;
     }
-    .cal-day:hover { background: #eaf5f9; }
     .cal-day.today { border-color: var(--primary); font-weight: 700; }
     .cal-day.selected { background: var(--primary-dark); color: #fff; font-weight: 700; }
     .cal-day.empty { cursor: default; pointer-events: none; }
@@ -275,16 +301,19 @@
       font-size: 1.08rem;
       margin: 4px 0 6px;
       color: var(--text);
+      overflow-wrap: anywhere;
     }
     .meta-place {
       font-size: 0.88rem;
       color: var(--muted);
       margin-bottom: 8px;
+      overflow-wrap: anywhere;
     }
     .desc {
       font-size: 0.92rem;
       color: #374151;
       margin-bottom: 10px;
+      overflow-wrap: anywhere;
     }
     .source-link {
       display: inline-block;
@@ -293,8 +322,8 @@
       text-decoration: none;
       font-weight: 600;
       margin-bottom: 12px;
+      overflow-wrap: anywhere;
     }
-    .source-link:hover { text-decoration: underline; }
 
     /* Apuntats */
     .attendees-box {
@@ -308,6 +337,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       margin-bottom: 6px;
       gap: 8px;
     }
@@ -325,8 +355,10 @@
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
     }
-    .btn-join:hover { background: var(--primary-deep); }
     .chips {
       display: flex;
       flex-wrap: wrap;
@@ -337,6 +369,7 @@
       align-items: center;
       gap: 5px;
       background: #fff;
+      color: var(--text);
       border: 1px solid #d1d5db;
       border-radius: 999px;
       padding: 3px 10px;
@@ -349,9 +382,14 @@
       font-size: 1rem;
       line-height: 1;
       cursor: pointer;
-      padding: 0 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      min-height: 20px;
+      padding: 0;
+      touch-action: manipulation;
     }
-    .chip button:hover { color: var(--danger); }
     .empty-attendees {
       font-size: 0.82rem;
       color: var(--muted);
@@ -372,25 +410,26 @@
       text-decoration: none;
       font-size: 0.8rem;
       font-weight: 600;
+      line-height: 1.25;
       padding: 8px 6px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
       text-align: center;
+      touch-action: manipulation;
     }
     .action-btn.wa {
       background: var(--whatsapp-soft);
       border-color: #86efac;
       color: #166534;
     }
-    .action-btn:hover { filter: brightness(0.97); }
 
     /* Botó flotant + Proposar */
     .fab {
       position: fixed;
-      right: 16px;
-      bottom: 18px;
+      right: calc(16px + env(safe-area-inset-right));
+      bottom: calc(18px + env(safe-area-inset-bottom));
       background: var(--xarxa);
       color: #fff;
       border: none;
@@ -404,8 +443,8 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      touch-action: manipulation;
     }
-    .fab:hover { background: var(--xarxa-dark); }
 
     /* Estats */
     .status-msg {
@@ -432,10 +471,14 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: #fff;
+      color: var(--text);
       width: 100%;
       max-width: 440px;
       max-height: 90vh;
+      max-height: 90dvh;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       border-radius: 16px;
       padding: 20px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.2);
@@ -446,20 +489,39 @@
       display: block;
       font-size: 0.85rem;
       font-weight: 600;
+      color: var(--text);
       margin-bottom: 4px;
     }
-    .field input, .field textarea {
+    .field input:not([type="checkbox"]), .field textarea {
       width: 100%;
-      padding: 9px 11px;
+      min-width: 0;
+      max-width: 100%;
+      padding: 10px 11px;
       border: 1px solid #d1d5db;
       border-radius: 9px;
-      font-size: 0.95rem;
+      background-color: #ffffff;
+      color: var(--text);
+      font-size: 16px;
       font-family: inherit;
+    }
+    .field input[type="date"], .field input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 44px;
+      line-height: 1.4;
+      display: block;
+    }
+    .field input::placeholder, .field textarea::placeholder {
+      color: #94a3b8;
+      opacity: 1;
     }
     .field-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+    }
+    .field-row > .field {
+      min-width: 0;
     }
     .checkbox-label {
       display: flex;
@@ -472,7 +534,13 @@
       padding: 10px;
       border-radius: 9px;
     }
-    .checkbox-label input { width: auto; margin-top: 3px; }
+    .checkbox-label input {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      accent-color: var(--primary-dark);
+    }
     .modal-actions {
       display: flex;
       justify-content: flex-end;
@@ -501,7 +569,7 @@
     /* Toast */
     .toast {
       position: fixed;
-      top: 16px;
+      top: calc(16px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       background: #111827;
@@ -518,13 +586,65 @@
       text-align: center;
     }
     .toast.show { opacity: 1; }
+
+    /* Interaccions d'escriptori (evita :hover enganxat en mòbils) */
+    @media (hover: hover) {
+      .cal-day:not(.selected):hover { background: #eaf5f9; }
+      .source-link:hover { text-decoration: underline; }
+      .btn-join:hover { background: var(--primary-deep); }
+      .chip button:hover { color: var(--danger); }
+      .action-btn:hover { filter: brightness(0.97); }
+      .fab:hover { background: var(--xarxa-dark); }
+    }
+
+    /* Ajustos responsius per a mòbil */
+    @media (max-width: 480px) {
+      .header-inner {
+        justify-content: flex-start;
+        gap: 12px;
+      }
+      .header-logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+      }
+      header h1 { font-size: 1.16rem; }
+      header p { font-size: 0.82rem; }
+      .container { padding: 12px; }
+      .calendar-card { padding: 12px; }
+      .cal-weekdays, .cal-grid { gap: 2px; }
+      .cal-day { height: 38px; font-size: 0.86rem; }
+      .dots { gap: 2px; }
+      .dot { width: 5px; height: 5px; }
+      .card { padding: 14px; }
+      .card-actions { gap: 6px; }
+      .action-btn {
+        flex-direction: column;
+        gap: 3px;
+        font-size: 0.76rem;
+        padding: 8px 4px;
+      }
+      .pwa-banner {
+        flex-wrap: wrap;
+        font-size: 0.84rem;
+      }
+      .fab {
+        padding: 12px 16px;
+        font-size: 0.9rem;
+      }
+    }
+    @media (max-width: 400px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
 
   <header>
     <div class="header-inner">
-      <img src="./logo-xarxa.png?v=2" alt="Logotip Xarxa de Favors" class="header-logo" />
+      <img src="./logo-xarxa.png?v=3" alt="Logotip Xarxa de Favors" class="header-logo" />
       <div>
         <h1>Agenda — Xarxa de Favors</h1>
         <p>Activitats gratuïtes per a adults a Terrassa per anar-hi plegats</p>
@@ -708,8 +828,16 @@
       setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (!document.querySelector('.modal-backdrop.open')) {
+        document.body.style.overflow = '';
+      }
+    }
 
     // Enllaços ràpids (Maps, Google Calendar, WhatsApp)
     function buildMapsUrl(act) {
@@ -777,6 +905,7 @@
         renderCalendar();
         renderActivities();
       } catch (err) {
+        renderCalendar();
         container.innerHTML = `<div class="status-msg">No s'han pogut carregar les activitats ara mateix. Torna-ho a provar en uns segons.</div>`;
       }
     }
@@ -862,9 +991,9 @@
           </div>
 
           <div class="card-actions">
-            <a class="action-btn" href="${buildMapsUrl(act)}" target="_blank" rel="noopener">🗺️ Com arribar</a>
-            <a class="action-btn" href="${buildGCalUrl(act)}" target="_blank" rel="noopener">🗓️ Calendari</a>
-            <a class="action-btn wa" href="${buildWhatsAppUrl(act)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <a class="action-btn" href="${buildMapsUrl(act)}" target="_blank" rel="noopener"><span aria-hidden="true">🗺️</span><span>Com arribar</span></a>
+            <a class="action-btn" href="${buildGCalUrl(act)}" target="_blank" rel="noopener"><span aria-hidden="true">🗓️</span><span>Calendari</span></a>
+            <a class="action-btn wa" href="${buildWhatsAppUrl(act)}" target="_blank" rel="noopener"><span aria-hidden="true">💬</span><span>WhatsApp</span></a>
           </div>
         </article>
       `;
@@ -1086,11 +1215,16 @@
       renderActivities();
     };
 
-    // Tancar modal clicant fora
+    // Tancar modal clicant fora o amb Escape
     document.querySelectorAll('.modal-backdrop').forEach(bg => {
       bg.addEventListener('click', (e) => {
-        if (e.target === bg) bg.classList.remove('open');
+        if (e.target === bg) closeModal(bg.id);
       });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach(bg => closeModal(bg.id));
+      }
     });
 
     // Instal·lació PWA (Android / Chrome)
