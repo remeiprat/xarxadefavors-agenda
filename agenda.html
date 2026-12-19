@@ -4,29 +4,33 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agenda — Xarxa de Favors Terrassa</title>
-  <meta name="theme-color" content="#0f766e" />
-  <link rel="manifest" href="manifest.json" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#25b0d7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Agenda Xarxa" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icona-192.png" />
   <link rel="apple-touch-icon" href="icona-192.png" />
   <style>
     :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --primary-soft: #ccfbf1;
-      --xarxa: #d97706;
-      --xarxa-soft: #fef3c7;
+      --primary: #25b0d7;
+      --primary-dark: #0e7490;
+      --primary-deep: #155e75;
+      --primary-soft: #e0f7fc;
+      --primary-border: #bae6f3;
+      --xarxa: #f97316;
+      --xarxa-dark: #c2410c;
+      --xarxa-soft: #ffedd5;
       --whatsapp: #16a34a;
       --whatsapp-soft: #dcfce7;
-      --bg: #f6f8f7;
+      --bg: #f2f9fb;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #d8ecf2;
       --danger: #dc2626;
-      --radius: 14px;
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,14 +44,32 @@
 
     /* Capçalera */
     header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      background: linear-gradient(135deg, #25b0d7 0%, #0e7490 100%);
       color: #fff;
-      padding: 20px 16px 18px;
-      text-align: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 18px 16px 16px;
+      box-shadow: 0 3px 12px rgba(14, 116, 144, 0.18);
     }
-    header h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
-    header p { font-size: 0.9rem; opacity: 0.92; }
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: left;
+    }
+    .header-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: #fff;
+      padding: 5px;
+      object-fit: contain;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    header h1 { font-size: 1.32rem; font-weight: 800; margin-bottom: 2px; letter-spacing: -0.01em; }
+    header p { font-size: 0.88rem; opacity: 0.94; }
 
     .container {
       max-width: 720px;
@@ -63,14 +85,14 @@
       gap: 10px;
       background: var(--primary-soft);
       color: var(--primary-dark);
-      border: 1px solid #99f6e4;
+      border: 1px solid var(--primary-border);
       border-radius: var(--radius);
       padding: 10px 14px;
       margin-bottom: 14px;
       font-size: 0.88rem;
     }
     .pwa-banner button {
-      background: var(--primary);
+      background: var(--primary-dark);
       color: #fff;
       border: none;
       border-radius: 8px;
@@ -105,7 +127,7 @@
       gap: 6px;
     }
     .cal-nav button {
-      background: #f3f4f6;
+      background: #eaf5f9;
       border: 1px solid var(--border);
       border-radius: 8px;
       width: 32px;
@@ -128,7 +150,7 @@
     }
     .cal-day {
       position: relative;
-      height: 38px;
+      height: 40px;
       border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
@@ -140,12 +162,11 @@
       justify-content: center;
       cursor: pointer;
     }
-    .cal-day:hover { background: #f3f4f6; }
+    .cal-day:hover { background: #eaf5f9; }
     .cal-day.today { border-color: var(--primary); font-weight: 700; }
-    .cal-day.selected { background: var(--primary); color: #fff; font-weight: 700; }
+    .cal-day.selected { background: var(--primary-dark); color: #fff; font-weight: 700; }
     .cal-day.empty { cursor: default; pointer-events: none; }
-
-.dots {
+    .dots {
       display: flex;
       gap: 3px;
       height: 7px;
@@ -161,9 +182,9 @@
     }
     .dot.agent { background: var(--primary); }
     .dot.xarxa { background: var(--xarxa); }
+    .dot-more { font-size: 0.6rem; line-height: 1; font-weight: 700; color: var(--muted); }
     .cal-day.selected .dot { background: #fff; }
-
-
+    .cal-day.selected .dot-more { color: #fff; }
 
     .cal-legend {
       display: flex;
@@ -182,8 +203,8 @@
     .btn-clear-date {
       background: none;
       border: none;
-      color: var(--primary);
-      font-weight: 600;
+      color: var(--primary-dark);
+      font-weight: 700;
       font-size: 0.82rem;
       cursor: pointer;
       display: none;
@@ -227,7 +248,7 @@
       flex-wrap: wrap;
     }
     .date-badge {
-      background: #f0fdfa;
+      background: var(--primary-soft);
       color: var(--primary-dark);
       font-size: 0.8rem;
       font-weight: 700;
@@ -237,7 +258,7 @@
     }
     .xarxa-badge {
       background: var(--xarxa-soft);
-      color: #92400e;
+      color: var(--xarxa-dark);
       font-size: 0.78rem;
       font-weight: 700;
       padding: 4px 10px;
@@ -261,7 +282,7 @@
     .source-link {
       display: inline-block;
       font-size: 0.82rem;
-      color: var(--primary);
+      color: var(--primary-dark);
       text-decoration: none;
       font-weight: 600;
       margin-bottom: 12px;
@@ -270,7 +291,7 @@
 
     /* Apuntats */
     .attendees-box {
-      background: #f9fafb;
+      background: #f6fbfd;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
@@ -289,7 +310,7 @@
       color: var(--text);
     }
     .btn-join {
-      background: var(--primary);
+      background: var(--primary-dark);
       color: #fff;
       border: none;
       border-radius: 8px;
@@ -298,7 +319,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-join:hover { background: var(--primary-dark); }
+    .btn-join:hover { background: var(--primary-deep); }
     .chips {
       display: flex;
       flex-wrap: wrap;
@@ -377,7 +398,7 @@
       align-items: center;
       gap: 6px;
     }
-    .fab:hover { background: #b45309; }
+    .fab:hover { background: var(--xarxa-dark); }
 
     /* Estats */
     .status-msg {
@@ -452,7 +473,7 @@
       margin-top: 14px;
     }
     .btn-secondary {
-      background: #f3f4f6;
+      background: #eaf5f9;
       color: var(--text);
       border: none;
       border-radius: 9px;
@@ -461,7 +482,7 @@
       cursor: pointer;
     }
     .btn-primary {
-      background: var(--primary);
+      background: var(--primary-dark);
       color: #fff;
       border: none;
       border-radius: 9px;
@@ -495,15 +516,20 @@
 <body>
 
   <header>
-    <h1>Agenda — Xarxa de Favors</h1>
-    <p>Activitats gratuïtes per a adults a Terrassa per anar-hi plegats</p>
+    <div class="header-inner">
+      <img src="logo-xarxa.png" alt="Logotip Xarxa de Favors" class="header-logo" />
+      <div>
+        <h1>Agenda — Xarxa de Favors</h1>
+        <p>Activitats gratuïtes per a adults a Terrassa per anar-hi plegats</p>
+      </div>
+    </div>
   </header>
 
   <main class="container">
     <!-- Avís per instal·lar com a App -->
     <div id="pwaBanner" class="pwa-banner">
       <span>📲 Afegeix l'Agenda a la pantalla d'inici del mòbil</span>
-      <button id="pwaInstallBtn">Instal·lar</button>
+      <button id="pwaInstallBtn" type="button">Instal·lar</button>
     </div>
 
     <!-- Mini-calendari mensual -->
@@ -511,8 +537,8 @@
       <div class="cal-header">
         <h2 id="calMonthLabel">Desembre 2026</h2>
         <div class="cal-nav">
-          <button id="prevMonthBtn" aria-label="Mes anterior">‹</button>
-          <button id="nextMonthBtn" aria-label="Mes següent">›</button>
+          <button id="prevMonthBtn" type="button" aria-label="Mes anterior">‹</button>
+          <button id="nextMonthBtn" type="button" aria-label="Mes següent">›</button>
         </div>
       </div>
       <div class="cal-weekdays">
@@ -524,7 +550,7 @@
           <span class="legend-item"><span class="dot agent"></span> Agenda Terrassa</span>
           <span class="legend-item"><span class="dot xarxa"></span> Proposta Xarxa</span>
         </div>
-        <button id="clearDateBtn" class="btn-clear-date">Veure tots els dies</button>
+        <button id="clearDateBtn" type="button" class="btn-clear-date">Veure tots els dies</button>
       </div>
     </section>
 
@@ -535,14 +561,14 @@
   </main>
 
   <!-- Botó flotant per proposar activitat -->
-  <button id="openProposalBtn" class="fab">＋ Proposar activitat</button>
+  <button id="openProposalBtn" type="button" class="fab">＋ Proposar activitat</button>
 
   <!-- Modal: Apuntar-se -->
   <div id="joinModal" class="modal-backdrop">
     <div class="modal">
       <h2>M'hi apunto!</h2>
       <p id="joinActivityTitle" style="font-size:0.9rem;color:#4b5563;margin-bottom:12px;"></p>
-        <form id="joinForm" novalidate>
+      <form id="joinForm" novalidate>
         <input type="hidden" id="joinActivityId" />
         <div class="field">
           <label for="joinName">El teu nom (sense contrasenya)</label>
@@ -563,7 +589,7 @@
       <p style="font-size:0.85rem;color:#6b7280;margin-bottom:12px;">
         Es publicarà a l'agenda i al Google Calendar un cop validada.
       </p>
-        <form id="proposalForm" novalidate>
+      <form id="proposalForm" novalidate>
         <div class="field">
           <label for="propTitol">Títol de l'activitat *</label>
           <input type="text" id="propTitol" placeholder="Ex: Caminada suau per Vallparadís" required />
@@ -625,25 +651,40 @@
 
     // Utilitats de dates
     function toISO(dateObj) {
-	function normalizeISO(val) {
-      	const s = String(val || '').trim();
-      	// Si ja és AAAA-MM-DD (o ISO amb hora)
-      	if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      	// Si ve com DD/MM/AAAA o DD-MM-AAAA
-      	const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      	if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-      	return s;
-    }
-
-
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
       const d = String(dateObj.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
     }
 
+    function normalizeISO(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      const parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) {
+        return toISO(parsed);
+      }
+      return s;
+    }
+
+    function normalizeHora(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      const hm = s.match(/^(\d{1,2}:\d{2})/);
+      if (hm) return hm[1].padStart(5, '0');
+      const timeMatch = s.match(/(\d{1,2}:\d{2})(:\d{2})?/);
+      if (timeMatch) return timeMatch[1].padStart(5, '0');
+      if (/^[A-Za-z]{3}\s[A-Za-z]$/.test(s)) return '';
+      return s;
+    }
+
     function formatDisplayDate(iso) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || 'Data pendent';
       const d = new Date(iso + 'T00:00:00');
+      if (isNaN(d.getTime())) return iso || 'Data pendent';
       return d.toLocaleDateString('ca-ES', { weekday: 'short', day: 'numeric', month: 'short' });
     }
 
@@ -669,16 +710,24 @@
       return `https://www.google.com/maps/search/?api=1&query=${query}`;
     }
 
+    function formatGCalStamp(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      const hh = String(dt.getHours()).padStart(2, '0');
+      const mm = String(dt.getMinutes()).padStart(2, '0');
+      return `${y}${m}${d}T${hh}${mm}00`;
+    }
+
     function buildGCalUrl(act) {
-      const [y, m, d] = act.data.split('-');
-      const [hh, mm] = (act.hora || '10:00').split(':');
-      const start = `${y}${m}${d}T${hh || '10'}${mm || '00'}00`;
-      const endHour = String((parseInt(hh || '10', 10) + 2) % 24).padStart(2, '0');
-      const end = `${y}${m}${d}T${endHour}${mm || '00'}00`;
+      const [y, m, d] = (act.data || toISO(new Date())).split('-').map(Number);
+      const [hh, mm] = (act.hora || '10:00').split(':').map(Number);
+      const startDt = new Date(y, (m || 1) - 1, d || 1, isNaN(hh) ? 10 : hh, isNaN(mm) ? 0 : mm);
+      const endDt = new Date(startDt.getTime() + 2 * 60 * 60 * 1000);
       const details = encodeURIComponent((act.descripcio || '') + (act.enllac_font ? `\n\nMés info: ${act.enllac_font}` : ''));
       const loc = encodeURIComponent(act.adreca_maps || act.lloc || 'Terrassa');
-      const title = encodeURIComponent(act.titol);
-      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&location=${loc}&details=${details}`;
+      const title = encodeURIComponent(act.titol || 'Activitat Xarxa de Favors');
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${formatGCalStamp(startDt)}/${formatGCalStamp(endDt)}&location=${loc}&details=${details}`;
     }
 
     function buildWhatsAppUrl(act) {
@@ -702,7 +751,22 @@
         if (!data.ok) throw new Error(data.error || 'Error carregant dades');
 
         const todayISO = toISO(new Date());
-        allActivities = (data.activitats || []).filter(a => a.data >= todayISO);
+        allActivities = (data.activitats || [])
+          .map(a => ({
+            ...a,
+            data: normalizeISO(a.data),
+            hora: normalizeHora(a.hora)
+          }))
+          .filter(a => a.data && a.data >= todayISO)
+          .sort((a, b) => {
+            const dCmp = a.data.localeCompare(b.data);
+            if (dCmp !== 0) return dCmp;
+            const hA = a.hora || '99:99';
+            const hB = b.hora || '99:99';
+            const hCmp = hA.localeCompare(hB);
+            if (hCmp !== 0) return hCmp;
+            return (a.titol || '').localeCompare(b.titol || '', 'ca');
+          });
         renderCalendar();
         renderActivities();
       } catch (err) {
@@ -719,7 +783,6 @@
       grid.innerHTML = '';
 
       const firstDay = new Date(calYear, calMonth, 1);
-      // Ajustar perquè dilluns sigui 0 i diumenge 6
       const startWeekday = (firstDay.getDay() + 6) % 7;
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const todayISO = toISO(new Date());
@@ -733,8 +796,6 @@
       for (let day = 1; day <= daysInMonth; day++) {
         const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayActs = allActivities.filter(a => a.data === iso);
-        const hasAgent = dayActs.some(a => a.origen !== 'Proposta Xarxa');
-        const hasXarxa = dayActs.some(a => a.origen === 'Proposta Xarxa');
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -743,8 +804,13 @@
         if (iso === selectedDate) btn.classList.add('selected');
 
         let dotsHtml = '';
-        if (hasAgent || hasXarxa) {
-          dotsHtml = `<div class="dots">${hasAgent ? '<span class="dot agent"></span>' : ''}${hasXarxa ? '<span class="dot xarxa"></span>' : ''}</div>`;
+        if (dayActs.length > 0) {
+          const maxDots = 4;
+          const visibleDots = dayActs.slice(0, maxDots).map(a =>
+            `<span class="dot ${a.origen === 'Proposta Xarxa' ? 'xarxa' : 'agent'}"></span>`
+          ).join('');
+          const extra = dayActs.length > maxDots ? `<span class="dot-more">+</span>` : '';
+          dotsHtml = `<div class="dots" title="${dayActs.length} activitat${dayActs.length > 1 ? 's' : ''}">${visibleDots}${extra}</div>`;
         }
         btn.innerHTML = `<span>${day}</span>${dotsHtml}`;
         btn.onclick = () => {
@@ -757,7 +823,7 @@
       }
     }
 
-    // Construir HTML d'una targeta
+    // Construir HTML d'una targeta (ús de data-* per evitar errors amb apòstrofs)
     function buildCardHtml(act) {
       const isXarxa = act.origen === 'Proposta Xarxa';
       const apuntats = act.apuntats || [];
@@ -765,7 +831,7 @@
         ? apuntats.map(nom => `
             <span class="chip">
               ${escapeHtml(nom)}
-              <button type="button" title="Desapuntar ${escapeHtml(nom)}" onclick="desapuntar('${escapeHtml(act.id)}', '${escapeHtml(nom)}')">×</button>
+              <button type="button" data-action="leave" data-id="${escapeHtml(act.id)}" data-nom="${escapeHtml(nom)}" title="Desapuntar ${escapeHtml(nom)}">×</button>
             </span>`).join('')
         : `<span class="empty-attendees">Encara no hi ha ningú apuntat. Anima't a estrenar la llista!</span>`;
 
@@ -783,7 +849,7 @@
           <div class="attendees-box">
             <div class="attendees-header">
               <span class="attendees-count">Apuntades (${apuntats.length})</span>
-              <button type="button" class="btn-join" onclick="openJoinModal('${escapeHtml(act.id)}', '${escapeHtml(act.titol)}')">M'hi apunto</button>
+              <button type="button" class="btn-join" data-action="join" data-id="${escapeHtml(act.id)}" data-titol="${escapeHtml(act.titol)}">M'hi apunto</button>
             </div>
             <div class="chips">${chipsHtml}</div>
           </div>
@@ -796,6 +862,18 @@
         </article>
       `;
     }
+
+    // Delegació d'esdeveniments segura per apuntar-se i desapuntar-se
+    document.getElementById('activitiesContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      if (action === 'join') {
+        openJoinModal(btn.dataset.id, btn.dataset.titol);
+      } else if (action === 'leave') {
+        desapuntar(btn.dataset.id, btn.dataset.nom);
+      }
+    });
 
     // Renderitzar llistat separat en "Aquesta setmana" i "Pròximament"
     function renderActivities() {
@@ -846,21 +924,28 @@
       return await res.json();
     }
 
-    // Apuntar-se
-    window.openJoinModal = function(id, titol) {
+    // Obrir modal per apuntar-se
+    function openJoinModal(id, titol) {
       document.getElementById('joinActivityId').value = id;
       document.getElementById('joinActivityTitle').textContent = titol;
       document.getElementById('joinName').value = localStorage.getItem('xarxa_nom') || '';
       openModal('joinModal');
       document.getElementById('joinName').focus();
-    };
+    }
 
+    // Validació en català: Apuntar-se
     document.getElementById('joinForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const nameInput = document.getElementById('joinName');
+      const nom = nameInput.value.trim();
+      if (!nom) {
+        showToast("Si us plau, escriu el teu nom per apuntar-t'hi.");
+        nameInput.focus();
+        return;
+      }
+
       const btn = document.getElementById('joinSubmitBtn');
       const idAct = document.getElementById('joinActivityId').value;
-      const nom = document.getElementById('joinName').value.trim();
-      if (!nom) return;
 
       btn.disabled = true;
       btn.textContent = 'Guardant...';
@@ -872,7 +957,7 @@
           showToast(`Apuntat/da: ${nom}`);
           await loadActivities();
         } else {
-          showToast(res.error || 'No s\'ha pogut apuntar.');
+          showToast(res.error || "No s'ha pogut apuntar.");
         }
       } catch {
         showToast('Error de connexió. Torna-ho a provar.');
@@ -883,7 +968,7 @@
     });
 
     // Desapuntar-se
-    window.desapuntar = async function(idAct, nom) {
+    async function desapuntar(idAct, nom) {
       if (!confirm(`Segur que vols desapuntar a "${nom}" d'aquesta activitat?`)) return;
       try {
         const res = await postAction({ accio: 'desapuntar', id_activitat: idAct, nom: nom });
@@ -891,12 +976,12 @@
           showToast(`S'ha desapuntat a ${nom}`);
           await loadActivities();
         } else {
-          showToast(res.error || 'No s\'ha pogut desapuntar.');
+          showToast(res.error || "No s'ha pogut desapuntar.");
         }
       } catch {
         showToast('Error de connexió.');
       }
-    };
+    }
 
     // Proposar activitat
     document.getElementById('openProposalBtn').addEventListener('click', () => {
@@ -904,21 +989,59 @@
       openModal('proposalModal');
     });
 
+    // Validació en català: Proposar activitat
     document.getElementById('proposalForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const titolEl = document.getElementById('propTitol');
+      const dataEl = document.getElementById('propData');
+      const llocEl = document.getElementById('propLloc');
+      const linkEl = document.getElementById('propLink');
+      const gratuitaEl = document.getElementById('propGratuita');
+
+      const titol = titolEl.value.trim();
+      const dataVal = dataEl.value;
+      const lloc = llocEl.value.trim();
+      const link = linkEl.value.trim();
+
+      if (!titol) {
+        showToast("Escriu el títol de l'activitat.");
+        titolEl.focus();
+        return;
+      }
+      if (!dataVal) {
+        showToast("Selecciona una data per a l'activitat.");
+        dataEl.focus();
+        return;
+      }
+      if (!lloc) {
+        showToast('Indica el lloc o equipament.');
+        llocEl.focus();
+        return;
+      }
+      if (link && !/^https?:\/\/.+/i.test(link)) {
+        showToast("L'enllaç ha de començar per https:// o http://");
+        linkEl.focus();
+        return;
+      }
+      if (!gratuitaEl.checked) {
+        showToast("Cal marcar la casella confirmant que l'activitat és gratuïta.");
+        gratuitaEl.focus();
+        return;
+      }
+
       const btn = document.getElementById('propSubmitBtn');
       btn.disabled = true;
       btn.textContent = 'Enviant...';
 
       const payload = {
         accio: 'proposar',
-        titol: document.getElementById('propTitol').value.trim(),
-        data: document.getElementById('propData').value,
+        titol: titol,
+        data: dataVal,
         hora: document.getElementById('propHora').value,
-        lloc: document.getElementById('propLloc').value.trim(),
+        lloc: lloc,
         adreca_maps: document.getElementById('propAdreca').value.trim(),
         descripcio: document.getElementById('propDesc').value.trim(),
-        enllac_font: document.getElementById('propLink').value.trim()
+        enllac_font: link
       };
 
       try {
