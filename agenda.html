@@ -6,6 +6,11 @@
   <title>Agenda — Xarxa de Favors Terrassa</title>
   <meta name="theme-color" content="#0f766e" />
   <link rel="manifest" href="manifest.json" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Agenda Xarxa" />
+  <link rel="icon" type="image/png" href="icona-192.png" />
+  <link rel="apple-touch-icon" href="icona-192.png" />
   <style>
     :root {
       --primary: #0f766e;
@@ -123,7 +128,7 @@
     }
     .cal-day {
       position: relative;
-      height: 40px;
+      height: 38px;
       border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
@@ -139,7 +144,8 @@
     .cal-day.today { border-color: var(--primary); font-weight: 700; }
     .cal-day.selected { background: var(--primary); color: #fff; font-weight: 700; }
     .cal-day.empty { cursor: default; pointer-events: none; }
-    .dots {
+
+.dots {
       display: flex;
       gap: 3px;
       height: 7px;
@@ -155,9 +161,9 @@
     }
     .dot.agent { background: var(--primary); }
     .dot.xarxa { background: var(--xarxa); }
-    .dot-more { font-size: 0.6rem; line-height: 1; font-weight: 700; color: var(--muted); }
     .cal-day.selected .dot { background: #fff; }
-    .cal-day.selected .dot-more { color: #fff; }
+
+
 
     .cal-legend {
       display: flex;
@@ -536,7 +542,7 @@
     <div class="modal">
       <h2>M'hi apunto!</h2>
       <p id="joinActivityTitle" style="font-size:0.9rem;color:#4b5563;margin-bottom:12px;"></p>
-      <form id="joinForm" novalidate>
+        <form id="joinForm" novalidate>
         <input type="hidden" id="joinActivityId" />
         <div class="field">
           <label for="joinName">El teu nom (sense contrasenya)</label>
@@ -557,7 +563,7 @@
       <p style="font-size:0.85rem;color:#6b7280;margin-bottom:12px;">
         Es publicarà a l'agenda i al Google Calendar un cop validada.
       </p>
-      <form id="proposalForm" novalidate>
+        <form id="proposalForm" novalidate>
         <div class="field">
           <label for="propTitol">Títol de l'activitat *</label>
           <input type="text" id="propTitol" placeholder="Ex: Caminada suau per Vallparadís" required />
@@ -619,46 +625,25 @@
 
     // Utilitats de dates
     function toISO(dateObj) {
+	function normalizeISO(val) {
+      	const s = String(val || '').trim();
+      	// Si ja és AAAA-MM-DD (o ISO amb hora)
+      	if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      	// Si ve com DD/MM/AAAA o DD-MM-AAAA
+      	const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      	if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      	return s;
+    }
+
+
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
       const d = String(dateObj.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
     }
 
-    function normalizeISO(val) {
-      const s = String(val || '').trim();
-      if (!s) return '';
-      // Si ja és AAAA-MM-DD (o ISO amb hora)
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      // Si ve com DD/MM/AAAA o DD-MM-AAAA
-      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-      // Si ve com cadena de data tipus "Sat Dec 26 2026 00:00:00 GMT+0100..."
-      const parsed = new Date(s);
-      if (!isNaN(parsed.getTime())) {
-        return toISO(parsed);
-      }
-      return s;
-    }
-
-    function normalizeHora(val) {
-      const s = String(val || '').trim();
-      if (!s) return '';
-      // Si ja és HH:MM (o HH:MM:SS)
-      const hm = s.match(/^(\d{1,2}:\d{2})/);
-      if (hm) return hm[1].padStart(5, '0');
-      // Si ve com "Sat Dec 30 1899 10:00:00 GMT..." o "Sat D"
-      const timeMatch = s.match(/(\d{1,2}:\d{2})(:\d{2})?/);
-      if (timeMatch) return timeMatch[1].padStart(5, '0');
-      // Si ja ha arribat truncat com "Sat D" des d'Apps Script
-      if (/^[A-Za-z]{3}\s[A-Za-z]$/.test(s)) return '';
-      return s;
-    }
-
     function formatDisplayDate(iso) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || 'Data pendent';
       const d = new Date(iso + 'T00:00:00');
-      if (isNaN(d.getTime())) return iso || 'Data pendent';
       return d.toLocaleDateString('ca-ES', { weekday: 'short', day: 'numeric', month: 'short' });
     }
 
@@ -717,22 +702,7 @@
         if (!data.ok) throw new Error(data.error || 'Error carregant dades');
 
         const todayISO = toISO(new Date());
-        allActivities = (data.activitats || [])
-          .map(a => ({
-            ...a,
-            data: normalizeISO(a.data),
-            hora: normalizeHora(a.hora)
-          }))
-          .filter(a => a.data && a.data >= todayISO)
-          .sort((a, b) => {
-            const dCmp = a.data.localeCompare(b.data);
-            if (dCmp !== 0) return dCmp;
-            const hA = a.hora || '99:99';
-            const hB = b.hora || '99:99';
-            const hCmp = hA.localeCompare(hB);
-            if (hCmp !== 0) return hCmp;
-            return (a.titol || '').localeCompare(b.titol || '', 'ca');
-          });
+        allActivities = (data.activitats || []).filter(a => a.data >= todayISO);
         renderCalendar();
         renderActivities();
       } catch (err) {
@@ -763,6 +733,8 @@
       for (let day = 1; day <= daysInMonth; day++) {
         const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayActs = allActivities.filter(a => a.data === iso);
+        const hasAgent = dayActs.some(a => a.origen !== 'Proposta Xarxa');
+        const hasXarxa = dayActs.some(a => a.origen === 'Proposta Xarxa');
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -771,13 +743,8 @@
         if (iso === selectedDate) btn.classList.add('selected');
 
         let dotsHtml = '';
-        if (dayActs.length > 0) {
-          const maxDots = 4;
-          const visibleDots = dayActs.slice(0, maxDots).map(a =>
-            `<span class="dot ${a.origen === 'Proposta Xarxa' ? 'xarxa' : 'agent'}"></span>`
-          ).join('');
-          const extra = dayActs.length > maxDots ? `<span class="dot-more">+</span>` : '';
-          dotsHtml = `<div class="dots" title="${dayActs.length} activitat${dayActs.length > 1 ? 's' : ''}">${visibleDots}${extra}</div>`;
+        if (hasAgent || hasXarxa) {
+          dotsHtml = `<div class="dots">${hasAgent ? '<span class="dot agent"></span>' : ''}${hasXarxa ? '<span class="dot xarxa"></span>' : ''}</div>`;
         }
         btn.innerHTML = `<span>${day}</span>${dotsHtml}`;
         btn.onclick = () => {
@@ -888,19 +855,12 @@
       document.getElementById('joinName').focus();
     };
 
-    // Validació en català: Apuntar-se
     document.getElementById('joinForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const nameInput = document.getElementById('joinName');
-      const nom = nameInput.value.trim();
-      if (!nom) {
-        showToast('Si us plau, escriu el teu nom per apuntar-t\'hi.');
-        nameInput.focus();
-        return;
-      }
-
       const btn = document.getElementById('joinSubmitBtn');
       const idAct = document.getElementById('joinActivityId').value;
+      const nom = document.getElementById('joinName').value.trim();
+      if (!nom) return;
 
       btn.disabled = true;
       btn.textContent = 'Guardant...';
@@ -944,59 +904,21 @@
       openModal('proposalModal');
     });
 
-    // Validació en català: Proposar activitat
     document.getElementById('proposalForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const titolEl = document.getElementById('propTitol');
-      const dataEl = document.getElementById('propData');
-      const llocEl = document.getElementById('propLloc');
-      const linkEl = document.getElementById('propLink');
-      const gratuitaEl = document.getElementById('propGratuita');
-
-      const titol = titolEl.value.trim();
-      const dataVal = dataEl.value;
-      const lloc = llocEl.value.trim();
-      const link = linkEl.value.trim();
-
-      if (!titol) {
-        showToast('Escriu el títol de l\'activitat.');
-        titolEl.focus();
-        return;
-      }
-      if (!dataVal) {
-        showToast('Selecciona una data per a l\'activitat.');
-        dataEl.focus();
-        return;
-      }
-      if (!lloc) {
-        showToast('Indica el lloc o equipament.');
-        llocEl.focus();
-        return;
-      }
-      if (link && !/^https?:\/\/.+/i.test(link)) {
-        showToast('L\'enllaç ha de començar per https:// o http://');
-        linkEl.focus();
-        return;
-      }
-      if (!gratuitaEl.checked) {
-        showToast('Cal marcar la casella confirmant que l\'activitat és gratuïta.');
-        gratuitaEl.focus();
-        return;
-      }
-
       const btn = document.getElementById('propSubmitBtn');
       btn.disabled = true;
       btn.textContent = 'Enviant...';
 
       const payload = {
         accio: 'proposar',
-        titol: titol,
-        data: dataVal,
+        titol: document.getElementById('propTitol').value.trim(),
+        data: document.getElementById('propData').value,
         hora: document.getElementById('propHora').value,
-        lloc: lloc,
+        lloc: document.getElementById('propLloc').value.trim(),
         adreca_maps: document.getElementById('propAdreca').value.trim(),
         descripcio: document.getElementById('propDesc').value.trim(),
-        enllac_font: link
+        enllac_font: document.getElementById('propLink').value.trim()
       };
 
       try {
