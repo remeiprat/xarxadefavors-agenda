@@ -628,6 +628,51 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.2);
     }
     .modal h2 { font-size: 1.15rem; margin-bottom: 12px; color: var(--primary-dark); }
+    .modal-confirm {
+      position: relative;
+      padding: 24px 22px 22px;
+      text-align: center;
+    }
+    .modal-close-x {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 1.15rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .modal-confirm-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+    .modal-confirm h2 {
+      margin-bottom: 8px;
+      padding: 0 28px;
+    }
+    .modal-confirm p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .modal-confirm-title {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
     .field { margin-bottom: 12px; }
     .field label {
       display: block;
@@ -742,6 +787,7 @@
       .chip button:hover { color: var(--danger); }
       .action-btn:hover { filter: brightness(0.97); }
       .fab:hover { background: var(--xarxa-dark); }
+      .modal-close-x:hover { background: var(--primary-soft); color: var(--primary-dark); border-color: #9dd8e6; }
     }
 
     /* Ajustos responsius per a mòbil */
@@ -943,6 +989,17 @@
           <button type="submit" class="btn-primary" id="propSubmitBtn">Enviar proposta</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmació de proposta enviada (només es tanca amb la creueta) -->
+  <div id="proposalSuccessModal" class="modal-backdrop" data-close-only-x="true" role="dialog" aria-modal="true" aria-labelledby="proposalSuccessTitle">
+    <div class="modal modal-confirm">
+      <button type="button" class="modal-close-x" onclick="closeModal('proposalSuccessModal')" aria-label="Tancar">✕</button>
+      <div class="modal-confirm-icon" aria-hidden="true">✅</div>
+      <h2 id="proposalSuccessTitle">Gràcies! Proposta enviada</h2>
+      <p>La teva proposta s'ha registrat correctament i ha quedat pendent de validació. Un cop aprovada, apareixerà publicada a l'agenda de la Xarxa de Favors.</p>
+      <div id="proposalSuccessActivity" class="modal-confirm-title" style="display:none;"></div>
     </div>
   </div>
 
@@ -1696,7 +1753,12 @@
         if (res.ok) {
           document.getElementById('proposalForm').reset();
           closeModal('proposalModal');
-          showToast('Gràcies! Proposta enviada per validar.');
+          const activityBox = document.getElementById('proposalSuccessActivity');
+          if (activityBox) {
+            activityBox.textContent = titol;
+            activityBox.style.display = titol ? 'block' : 'none';
+          }
+          openModal('proposalSuccessModal');
         } else {
           showToast(res.error || 'Error enviant la proposta.');
         }
@@ -1726,15 +1788,17 @@
       renderActivities();
     };
 
-    // Tancar modal clicant fora o amb Escape
+    // Tancar modal clicant fora o amb Escape (excepte finestres que només es tanquen amb la creueta)
     document.querySelectorAll('.modal-backdrop').forEach(bg => {
       bg.addEventListener('click', (e) => {
-        if (e.target === bg) closeModal(bg.id);
+        if (e.target === bg && bg.dataset.closeOnlyX !== 'true') closeModal(bg.id);
       });
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        document.querySelectorAll('.modal-backdrop.open').forEach(bg => closeModal(bg.id));
+        document.querySelectorAll('.modal-backdrop.open').forEach(bg => {
+          if (bg.dataset.closeOnlyX !== 'true') closeModal(bg.id);
+        });
       }
     });
 
